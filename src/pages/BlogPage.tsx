@@ -202,8 +202,9 @@ export function BlogPage({
   const eyebrow = activeTab === "docs" ? "Interview Notes · 面经" : "Knowledge Base · 博客";
 
   return (
-    <div className="flex min-h-screen flex-col bg-white pt-20 md:flex-row">
-      <aside className="shrink-0 border-b border-gray-100 bg-white/80 px-4 py-5 backdrop-blur md:fixed md:left-0 md:top-20 md:h-[calc(100vh-80px)] md:w-[280px] md:overflow-y-auto md:border-b-0 md:border-r md:py-6">
+    <div className="reader-layout flex min-h-screen flex-col bg-white pt-20 md:flex-row">
+      <aside className="reader-sidebar shrink-0 border-b border-gray-100 bg-white/80 px-4 py-5 backdrop-blur md:fixed md:left-0 md:top-20 md:h-[calc(100vh-80px)] md:w-[280px] md:overflow-y-auto md:border-b-0 md:border-r md:py-6">
+        <div className="reader-sidebar__label">{activeTab === "docs" ? "INTERVIEW / KNOWLEDGE TREE" : "WRITING / ARTICLE INDEX"}</div>
         <Link to={backPath} className={`mb-5 inline-flex items-center gap-2 rounded-lg px-2 py-2 text-sm font-semibold text-gray-500 transition-colors duration-200 ease-in-out ${accent === "teal" ? "hover:text-teal-600" : "hover:text-indigo-600"}`}>
           <ArrowLeft className="h-3.5 w-3.5" />
           {backLabel}
@@ -233,8 +234,8 @@ export function BlogPage({
         )}
       </aside>
 
-      <main className="min-w-0 flex-1 md:ml-[280px] xl:mr-[280px]">
-        <div className="mx-auto w-full max-w-[880px] px-6 py-12 md:px-11 md:py-14">
+      <main className="reader-main min-w-0 flex-1 md:ml-[280px] xl:mr-[280px]">
+        <div className="reader-main__inner mx-auto w-full max-w-[880px] px-6 py-12 md:px-11 md:py-14">
           {loading ? (
             <div className="flex h-[50vh] items-center justify-center text-sm font-medium text-gray-500">正在读取…</div>
           ) : activeTab === "docs" && activeDoc ? (
@@ -307,7 +308,7 @@ function ReaderArticle({
         };
 
   return (
-    <motion.article initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3 }}>
+    <motion.article className="reader-article" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3 }}>
       <div className={`mb-3.5 font-mono text-[11px] font-bold uppercase tracking-[0.1em] ${accentClasses.eyebrow}`}>{eyebrow}</div>
       <h1 className={`mb-4 font-display font-black leading-[1.2] text-gray-900 ${date ? "text-[34px]" : "text-[32px]"}`}>{title}</h1>
       {date && readTime && (
@@ -382,7 +383,7 @@ function PublicHeadingToc({
   });
 
   return (
-    <aside className="fixed right-0 top-20 hidden h-[calc(100vh-80px)] w-[280px] overflow-y-auto border-l border-gray-100 bg-white/90 px-5 py-6 backdrop-blur xl:block">
+    <aside className="reader-toc fixed right-0 top-20 hidden h-[calc(100vh-80px)] w-[280px] overflow-y-auto border-l border-gray-100 bg-white/90 px-5 py-6 backdrop-blur xl:block">
       <div className="mb-5 flex items-center justify-between border-b border-gray-100 pb-4">
         <div className="flex items-center gap-2 text-gray-700">
           <span className={`flex h-7 w-7 items-center justify-center rounded-lg ${accent === "teal" ? "bg-teal-50 text-teal-600" : "bg-indigo-50 text-indigo-600"}`}>

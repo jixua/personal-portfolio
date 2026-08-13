@@ -13,8 +13,10 @@ import { ProjectDetail } from "./pages/ProjectDetail";
 import { BlogPage } from "./pages/BlogPage";
 import { BlogLanding } from "./pages/BlogLanding";
 import { InterviewLanding } from "./pages/InterviewLanding";
+import { SkillDetail } from "./pages/SkillDetail";
 import { AdminPage } from "./pages/AdminPage";
 import { DataProvider } from "./context/DataContext";
+import { HomeLanguageProvider } from "./context/HomeLanguageContext";
 
 function ScrollToHashElement() {
   const { hash, pathname } = useLocation();
@@ -41,6 +43,7 @@ export default function App() {
   return (
     <BrowserRouter>
       <DataProvider>
+      <HomeLanguageProvider>
       <ScrollToHashElement />
       <div className="site-shell min-h-screen relative flex flex-col">
         <Routes>
@@ -51,9 +54,11 @@ export default function App() {
           <Route path="/blog/read" element={<MainLayout><BlogPage mode="blog" backPath="/blog" backLabel="返回博客导航" /></MainLayout>} />
           <Route path="/interview" element={<MainLayout><InterviewLanding /></MainLayout>} />
           <Route path="/interview/read" element={<MainLayout><BlogPage mode="docs" backPath="/interview" backLabel="返回面经导航" /></MainLayout>} />
+          <Route path="/skills/:slug" element={<MainLayout><SkillDetail /></MainLayout>} />
           <Route path="/admin" element={<AdminPage />} />
         </Routes>
       </div>
+      </HomeLanguageProvider>
       </DataProvider>
     </BrowserRouter>
   );

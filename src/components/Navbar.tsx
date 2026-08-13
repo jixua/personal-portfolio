@@ -1,26 +1,29 @@
 import { ChevronDown, Github, Mail, Menu, Origami, X } from "lucide-react";
 import { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
+import { useHomeLanguage } from "../context/HomeLanguageContext";
 
 export function Navbar() {
   const location = useLocation();
   const isHome = location.pathname === "/";
+  const isEditorial = location.pathname.startsWith("/portfolio") || location.pathname.startsWith("/blog") || location.pathname.startsWith("/interview") || location.pathname.startsWith("/skills/");
   const [open, setOpen] = useState(false);
+  const { language, toggleLanguage } = useHomeLanguage();
 
-  if (isHome) {
+  if (isHome || isEditorial) {
     const homeLinks = [
-      { to: "/portfolio", label: "Work", dropdown: false },
-      { to: "/blog", label: "Writing", dropdown: false },
-      { to: "/interview", label: "Experience", dropdown: false },
+      { to: "/portfolio", label: language === "zh" ? "作品" : "Work", dropdown: false },
+      { to: "/blog", label: language === "zh" ? "文章" : "Writing", dropdown: false },
+      { to: "/interview", label: language === "zh" ? "面经" : "Interview", dropdown: false },
     ];
     return (
       <nav className="site-nav ag-source-nav">
         <div className="ag-shell site-nav__inner">
           <Link to="/" className="ag-source-brand"><Origami size={25} strokeWidth={1.7} /><span>JIXU</span><small>SYSTEMS</small></Link>
-          <div className="site-nav__links">{homeLinks.map(item => <Link key={item.to} to={item.to}>{item.label}{item.dropdown && <ChevronDown size={13} />}</Link>)}</div>
-          <div className="site-nav__actions"><span className="ag-source-nav__divider" /><a href="mailto:jixu0090@gmail.com" className="ag-btn ag-btn--primary site-nav__contact">Contact Me</a><button type="button" className="icon-button site-nav__menu" onClick={() => setOpen(!open)} aria-label={open ? "Close menu" : "Open menu"} aria-expanded={open}>{open ? <X size={19} /> : <Menu size={19} />}</button></div>
+          <div className="site-nav__links">{homeLinks.map(item => <Link key={item.to} to={item.to} className={location.pathname === item.to ? "is-active" : ""}>{item.label}{item.dropdown && <ChevronDown size={13} />}</Link>)}</div>
+          <div className="site-nav__actions"><button type="button" className="home-language-toggle" onClick={toggleLanguage} aria-label={language === "en" ? "切换为中文" : "Switch to English"}><span className={language === "en" ? "is-active" : ""}>EN</span><i>/</i><span className={language === "zh" ? "is-active" : ""}>中文</span></button><span className="ag-source-nav__divider" /><a href="mailto:jixu0090@gmail.com" className="ag-btn ag-btn--primary site-nav__contact">{language === "zh" ? "联系我" : "Contact Me"}</a><button type="button" className="icon-button site-nav__menu" onClick={() => setOpen(!open)} aria-label={open ? "Close menu" : "Open menu"} aria-expanded={open}>{open ? <X size={19} /> : <Menu size={19} />}</button></div>
         </div>
-        {open && <div className="site-nav__mobile">{homeLinks.map(item => <Link key={item.to} to={item.to} onClick={() => setOpen(false)}>{item.label}</Link>)}<a href="mailto:jixu0090@gmail.com" onClick={() => setOpen(false)}>Contact Me</a></div>}
+        {open && <div className="site-nav__mobile">{homeLinks.map(item => <Link key={item.to} to={item.to} onClick={() => setOpen(false)}>{item.label}</Link>)}<a href="mailto:jixu0090@gmail.com" onClick={() => setOpen(false)}>{language === "zh" ? "联系我" : "Contact Me"}</a></div>}
       </nav>
     );
   }

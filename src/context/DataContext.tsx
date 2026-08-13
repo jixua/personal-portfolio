@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useState } from "react";
+import { blogPosts, projects as fallbackProjects } from "../data";
 import type { Project, BlogPost, DocNode, Experience } from "../data";
 
 interface DataContextType {
@@ -82,7 +83,7 @@ function mapApiExperience(e: any): Experience {
 }
 
 export function DataProvider({ children }: { children: React.ReactNode }) {
-  const [projects, setProjects] = useState<Project[]>([]);
+  const [projects, setProjects] = useState<Project[]>(fallbackProjects);
   const [posts, setPosts] = useState<BlogPost[]>([]);
   const [docs, setDocs] = useState<DocNode[]>([]);
   const [experiences, setExperiences] = useState<Experience[]>([]);
@@ -103,12 +104,18 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
         docsRes.ok ? docsRes.json() : [],
         expRes.ok ? expRes.json() : [],
       ]);
-      setProjects(apiProjects.map(mapApiProject));
-      setPosts(apiPosts.map(mapApiPost));
+      const mappedProjects = apiProjects.map(mapApiProject);
+      const canonicalIds = new Set(fallbackProjects.map((project) => project.id));
+      setProjects([
+        ...fallbackProjects,
+        ...mappedProjects.filter((project) => !canonicalIds.has(project.id)),
+      ]);
+      setPosts(apiPosts.length ? apiPosts.map(mapApiPost) : blogPosts);
       setDocs(apiDocs as DocNode[]);
       setExperiences(apiExp.map(mapApiExperience));
     } catch (error) {
       console.error("Failed to load database content", error);
+      setProjects(fallbackProjects);
     } finally {
       setLoading(false);
     }
