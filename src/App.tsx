@@ -6,12 +6,8 @@
 import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
 import { useEffect } from "react";
 import { Navbar } from "./components/Navbar";
-import { Hero } from "./components/Hero";
-import { Projects } from "./components/Projects";
-import { Experience } from "./components/Experience";
-import { Blog } from "./components/Blog";
 import { Footer } from "./components/Footer";
-import { SectionDivider } from "./components/SectionDivider";
+import { Landing } from "./pages/Landing";
 import { Portfolio } from "./pages/Portfolio";
 import { ProjectDetail } from "./pages/ProjectDetail";
 import { BlogPage } from "./pages/BlogPage";
@@ -38,17 +34,7 @@ function ScrollToHashElement() {
 }
 
 function Home() {
-  return (
-    <>
-      <Hero />
-      <SectionDivider />
-      <Projects />
-      <SectionDivider />
-      <Experience />
-      <SectionDivider />
-      <Blog />
-    </>
-  );
+  return <Landing />;
 }
 
 export default function App() {
@@ -56,8 +42,7 @@ export default function App() {
     <BrowserRouter>
       <DataProvider>
       <ScrollToHashElement />
-      <div className="min-h-screen bg-[#fafafa] relative flex flex-col">
-        <div className="absolute inset-0 bg-grid-pattern z-0 opacity-40 pointer-events-none" />
+      <div className="site-shell min-h-screen relative flex flex-col">
         <Routes>
           <Route path="/" element={<MainLayout><Home /></MainLayout>} />
           <Route path="/portfolio" element={<MainLayout><Portfolio /></MainLayout>} />
@@ -78,7 +63,7 @@ function MainLayout({ children }: { children: React.ReactNode }) {
   return (
     <>
       <Navbar />
-      <main className="relative z-10 w-full overflow-hidden flex-1">
+      <main className="relative z-10 w-full flex-1">
         {children}
       </main>
       <Footer />
