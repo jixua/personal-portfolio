@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
+import { BrowserRouter, Navigate, Routes, Route, useLocation } from "react-router-dom";
 import { useEffect } from "react";
 import { Navbar } from "./components/Navbar";
 import { Footer } from "./components/Footer";
@@ -55,7 +55,8 @@ export default function App() {
           <Route path="/interview" element={<MainLayout><InterviewLanding /></MainLayout>} />
           <Route path="/interview/read" element={<MainLayout><BlogPage mode="docs" backPath="/interview" /></MainLayout>} />
           <Route path="/skills/:slug" element={<MainLayout><SkillDetail /></MainLayout>} />
-          <Route path="/admin" element={<AdminPage />} />
+          <Route path="/admin/login" element={<AdminPage />} />
+          <Route path="/admin" element={<Navigate to="/admin/login" replace />} />
         </Routes>
       </div>
       </HomeLanguageProvider>
