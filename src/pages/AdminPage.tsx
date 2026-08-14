@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ArrowLeft, LayoutDashboard, Loader2 } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Loader2 } from "lucide-react";
+import { AdminLogin } from "../components/ui/AdminLogin";
 import { AdminShell } from "./admin/Shell";
 import { BlogEditorScreen, DocsEditorScreen, ExperienceScreen, OverviewScreen, ProjectsScreen } from "./admin/Screens";
 import { extractMarkdownImagePaths, findMarkdownAssetFile, replaceMarkdownAssetPath } from "./admin/fileHelpers";
@@ -24,6 +24,7 @@ export function AdminPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [authError, setAuthError] = useState("");
+  const [authSubmitting, setAuthSubmitting] = useState(false);
   const [apiProjects, setApiProjects] = useState<ApiProject[]>([]);
   const [apiPosts, setApiPosts] = useState<ApiPost[]>([]);
   const [apiDocs, setApiDocs] = useState<DocNode[]>([]);
@@ -161,6 +162,7 @@ export function AdminPage() {
     const handleAuth = async (event: React.FormEvent) => {
       event.preventDefault();
       setAuthError("");
+      setAuthSubmitting(true);
       try {
         const response = await fetch("/api/auth/login", {
           method: "POST",
@@ -173,27 +175,21 @@ export function AdminPage() {
         setToken(data.token);
       } catch (error) {
         setAuthError(error instanceof Error ? error.message : "认证失败");
+      } finally {
+        setAuthSubmitting(false);
       }
     };
 
     return (
-      <div className="flex min-h-screen flex-col items-center justify-center bg-gray-50 p-4">
-        <Link to="/" className="mb-8 inline-flex items-center gap-2 text-sm font-medium text-gray-500 transition-colors hover:text-indigo-600">
-          <ArrowLeft className="h-4 w-4" /> 返回主站
-        </Link>
-        <div className="w-full max-w-md rounded-3xl border border-gray-100 bg-white p-8 shadow-xl shadow-gray-200/50">
-          <div className="mb-2 flex items-center justify-center gap-3 text-2xl font-bold tracking-tight text-gray-900">
-            <LayoutDashboard className="h-8 w-8 text-indigo-600" /> 内容管理中心
-          </div>
-          <p className="mb-8 text-center text-gray-500">登录以管理您的作品集和博客</p>
-          <form onSubmit={handleAuth} className="space-y-4">
-            {authError && <div className="rounded-xl bg-red-50 p-3 text-sm text-red-600">{authError}</div>}
-            <label className="block"><span className="mb-1 block text-sm font-medium text-gray-700">邮箱</span><input type="email" value={email} onChange={(event) => setEmail(event.target.value)} required className="w-full rounded-xl border border-gray-200 px-4 py-3 outline-none transition-all focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20" /></label>
-            <label className="block"><span className="mb-1 block text-sm font-medium text-gray-700">密码</span><input type="password" value={password} onChange={(event) => setPassword(event.target.value)} required className="w-full rounded-xl border border-gray-200 px-4 py-3 outline-none transition-all focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20" /></label>
-            <button type="submit" className="w-full rounded-xl bg-indigo-600 py-3 font-bold text-white transition-colors hover:bg-indigo-700">登录</button>
-          </form>
-        </div>
-      </div>
+      <AdminLogin
+        email={email}
+        password={password}
+        error={authError}
+        submitting={authSubmitting}
+        onEmailChange={setEmail}
+        onPasswordChange={setPassword}
+        onSubmit={handleAuth}
+      />
     );
   }
 
