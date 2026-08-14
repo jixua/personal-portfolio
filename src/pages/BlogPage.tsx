@@ -4,6 +4,7 @@ import { Link, useSearchParams } from "react-router-dom";
 import { ArrowLeft, ArrowRight, ChevronDown, ChevronRight, FileText, Folder, ListTree } from "lucide-react";
 import { DocNode } from "../data";
 import { useData } from "../context/DataContext";
+import { useHomeLanguage } from "../context/HomeLanguageContext";
 import { MarkdownRenderer } from "../components/MarkdownRenderer";
 import { buildMarkdownHeadingTree, extractMarkdownHeadings, flattenVisibleMarkdownHeadingTree, getMarkdownHeadingKey } from "../lib/markdown";
 
@@ -53,13 +54,44 @@ function flattenDocs(nodes: DocNode[] = []): DocNode[] {
 export function BlogPage({
   mode,
   backPath = "/",
-  backLabel = "返回主页",
+  backLabel,
 }: {
   mode: ContentTab;
   backPath?: string;
   backLabel?: string;
 }) {
   const { posts: blogPosts, docs: knowledgeDocs, loading } = useData();
+  const { language } = useHomeLanguage();
+  const zh = language === "zh";
+  const labels = zh ? {
+    back: mode === "docs" ? "返回面经导航" : "返回博客导航",
+    docMaintenance: "内容正在维护中…",
+    postComingSoon: "完整内容敬请期待…",
+    loading: "正在读取…",
+    choose: "请在左侧选择要阅读的内容",
+    previous: "上一篇",
+    next: "下一篇",
+    toc: "文章目录",
+    expandAll: "展开全部标题",
+    collapseAll: "收起全部标题",
+    expand: "展开",
+    collapse: "收起",
+    noHeadings: "正文暂无可用标题",
+  } : {
+    back: mode === "docs" ? "Back to interview notes" : "Back to writing",
+    docMaintenance: "This note is being updated…",
+    postComingSoon: "Full article coming soon…",
+    loading: "Loading…",
+    choose: "Choose something to read from the sidebar",
+    previous: "Previous",
+    next: "Next",
+    toc: "On this page",
+    expandAll: "Expand all headings",
+    collapseAll: "Collapse all headings",
+    expand: "Expand",
+    collapse: "Collapse",
+    noHeadings: "No headings available in this article",
+  };
   const [searchParams, setSearchParams] = useSearchParams();
   const idFromUrl = searchParams.get("id");
 
@@ -83,6 +115,8 @@ export function BlogPage({
   }, [mode, idFromUrl]);
 
   useEffect(() => {
+    if (loading) return;
+
     if (activeTab === "docs") {
       const exists = activeId ? findDoc(knowledgeDocs, activeId) : undefined;
       if (!exists) {
@@ -94,7 +128,7 @@ export function BlogPage({
       if (!exists && blogPosts.length > 0) setActiveId(blogPosts[0].id);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [activeId, activeTab, knowledgeDocs, blogPosts]);
+  }, [activeId, activeTab, knowledgeDocs, blogPosts, loading]);
 
   useEffect(() => {
     if (activeTab !== "docs" || !activeId) return;
@@ -111,9 +145,9 @@ export function BlogPage({
   const activeDoc = activeTab === "docs" && activeId ? findDoc(knowledgeDocs, activeId) : null;
   const activeContent =
     activeTab === "docs" && activeDoc
-      ? activeDoc.content || `> ${activeDoc.title} 的内容正在维护中...`
+      ? activeDoc.content || `> ${activeDoc.title} ${labels.docMaintenance}`
       : activeTab === "blog" && activePost
-        ? activePost.content || `${activePost.snippet}\n\n*完整内容敬请期待...*`
+        ? activePost.content || `${activePost.snippet}\n\n*${labels.postComingSoon}*`
         : "";
 
   const outlineHeadings = useMemo(() => extractMarkdownHeadings(activeContent), [activeContent]);
@@ -199,14 +233,15 @@ export function BlogPage({
   );
 
   const accent = activeTab === "docs" ? "teal" : "indigo";
-  const eyebrow = activeTab === "docs" ? "Interview Notes · 面经" : "Knowledge Base · 博客";
+  const eyebrow = activeTab === "docs" ? (zh ? "Interview Notes · 面经" : "Interview Notes") : (zh ? "Knowledge Base · 博客" : "Knowledge Base · Blog");
 
   return (
-    <div className="flex min-h-screen flex-col bg-white pt-20 md:flex-row">
-      <aside className="shrink-0 border-b border-gray-100 bg-white/80 px-4 py-5 backdrop-blur md:fixed md:left-0 md:top-20 md:h-[calc(100vh-80px)] md:w-[280px] md:overflow-y-auto md:border-b-0 md:border-r md:py-6">
+    <div className="reader-layout flex min-h-screen flex-col bg-white pt-20 md:flex-row">
+      <aside className="reader-sidebar shrink-0 border-b border-gray-100 bg-white/80 px-4 py-5 backdrop-blur md:fixed md:left-0 md:top-20 md:h-[calc(100vh-80px)] md:w-[280px] md:overflow-y-auto md:border-b-0 md:border-r md:py-6">
+        <div className="reader-sidebar__label">{activeTab === "docs" ? "INTERVIEW / KNOWLEDGE TREE" : "WRITING / ARTICLE INDEX"}</div>
         <Link to={backPath} className={`mb-5 inline-flex items-center gap-2 rounded-lg px-2 py-2 text-sm font-semibold text-gray-500 transition-colors duration-200 ease-in-out ${accent === "teal" ? "hover:text-teal-600" : "hover:text-indigo-600"}`}>
           <ArrowLeft className="h-3.5 w-3.5" />
-          {backLabel}
+          {backLabel ?? labels.back}
         </Link>
 
         {activeTab === "docs" ? (
@@ -233,10 +268,10 @@ export function BlogPage({
         )}
       </aside>
 
-      <main className="min-w-0 flex-1 md:ml-[280px] xl:mr-[280px]">
-        <div className="mx-auto w-full max-w-[880px] px-6 py-12 md:px-11 md:py-14">
+      <main className="reader-main min-w-0 flex-1 md:ml-[280px] xl:mr-[280px]">
+        <div className="reader-main__inner mx-auto w-full max-w-[880px] px-6 py-12 md:px-11 md:py-14">
           {loading ? (
-            <div className="flex h-[50vh] items-center justify-center text-sm font-medium text-gray-500">正在读取…</div>
+            <div className="flex h-[50vh] items-center justify-center text-sm font-medium text-gray-500">{labels.loading}</div>
           ) : activeTab === "docs" && activeDoc ? (
             <ReaderArticle
               key={activeDoc.id}
@@ -247,6 +282,8 @@ export function BlogPage({
               prevItem={prevItem}
               nextItem={nextItem}
               onNavigate={openItem}
+              previousLabel={labels.previous}
+              nextLabel={labels.next}
             />
           ) : activeTab === "blog" && activePost ? (
             <ReaderArticle
@@ -260,15 +297,17 @@ export function BlogPage({
               prevItem={prevItem}
               nextItem={nextItem}
               onNavigate={openItem}
+              previousLabel={labels.previous}
+              nextLabel={labels.next}
             />
           ) : (
             <div className="flex h-[50vh] flex-col items-center justify-center text-gray-400">
               <FileText className="mb-4 h-16 w-16 text-gray-200" />
-              <p>请在左侧选择要阅读的内容</p>
+              <p>{labels.choose}</p>
             </div>
           )}
         </div>
-        <PublicHeadingToc key={`${activeTab}:${activeId ?? "empty"}`} headings={outlineHeadings} accent={accent} />
+        <PublicHeadingToc key={`${activeTab}:${activeId ?? "empty"}`} headings={outlineHeadings} accent={accent} labels={labels} />
       </main>
     </div>
   );
@@ -284,6 +323,8 @@ function ReaderArticle({
   prevItem,
   nextItem,
   onNavigate,
+  previousLabel,
+  nextLabel,
 }: {
   accent: "indigo" | "teal";
   eyebrow: string;
@@ -294,6 +335,8 @@ function ReaderArticle({
   prevItem: NavItem | null;
   nextItem: NavItem | null;
   onNavigate: (id: string) => void;
+  previousLabel: string;
+  nextLabel: string;
 }) {
   const accentClasses =
     accent === "teal"
@@ -307,7 +350,7 @@ function ReaderArticle({
         };
 
   return (
-    <motion.article initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3 }}>
+    <motion.article className="reader-article" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3 }}>
       <div className={`mb-3.5 font-mono text-[11px] font-bold uppercase tracking-[0.1em] ${accentClasses.eyebrow}`}>{eyebrow}</div>
       <h1 className={`mb-4 font-display font-black leading-[1.2] text-gray-900 ${date ? "text-[34px]" : "text-[32px]"}`}>{title}</h1>
       {date && readTime && (
@@ -328,7 +371,7 @@ function ReaderArticle({
             <button type="button" onClick={() => onNavigate(prevItem.id)} className={`rounded-2xl border border-gray-100 px-[18px] py-4 text-left transition-colors duration-200 ease-in-out ${accentClasses.hover}`}>
               <span className="mb-2 flex items-center gap-1.5 font-mono text-[11px] font-bold text-gray-400">
                 <ArrowLeft className="h-3 w-3" />
-                上一篇
+                {previousLabel}
               </span>
               <span className="block font-display text-sm font-bold text-gray-900">{prevItem.title}</span>
             </button>
@@ -339,7 +382,7 @@ function ReaderArticle({
           {nextItem ? (
             <button type="button" onClick={() => onNavigate(nextItem.id)} className={`rounded-2xl border border-gray-100 px-[18px] py-4 text-right transition-colors duration-200 ease-in-out ${accentClasses.hover}`}>
               <span className="mb-2 flex items-center justify-end gap-1.5 font-mono text-[11px] font-bold text-gray-400">
-                下一篇
+                {nextLabel}
                 <ArrowRight className="h-3 w-3" />
               </span>
               <span className="block font-display text-sm font-bold text-gray-900">{nextItem.title}</span>
@@ -356,9 +399,18 @@ function ReaderArticle({
 function PublicHeadingToc({
   headings,
   accent,
+  labels,
 }: {
   headings: ReturnType<typeof extractMarkdownHeadings>;
   accent: "indigo" | "teal";
+  labels: {
+    toc: string;
+    expandAll: string;
+    collapseAll: string;
+    expand: string;
+    collapse: string;
+    noHeadings: string;
+  };
 }) {
   const accentClass = accent === "teal" ? "hover:bg-teal-50 hover:text-teal-700" : "hover:bg-indigo-50 hover:text-indigo-700";
   const tree = useMemo(() => buildMarkdownHeadingTree(headings), [headings]);
@@ -382,13 +434,13 @@ function PublicHeadingToc({
   });
 
   return (
-    <aside className="fixed right-0 top-20 hidden h-[calc(100vh-80px)] w-[280px] overflow-y-auto border-l border-gray-100 bg-white/90 px-5 py-6 backdrop-blur xl:block">
+    <aside className="reader-toc fixed right-0 top-20 hidden h-[calc(100vh-80px)] w-[280px] overflow-y-auto border-l border-gray-100 bg-white/90 px-5 py-6 backdrop-blur xl:block">
       <div className="mb-5 flex items-center justify-between border-b border-gray-100 pb-4">
         <div className="flex items-center gap-2 text-gray-700">
           <span className={`flex h-7 w-7 items-center justify-center rounded-lg ${accent === "teal" ? "bg-teal-50 text-teal-600" : "bg-indigo-50 text-indigo-600"}`}>
             <ListTree className="h-3.5 w-3.5" />
           </span>
-          <span className="font-display text-sm font-bold">文章目录</span>
+          <span className="font-display text-sm font-bold">{labels.toc}</span>
         </div>
         <div className="flex items-center gap-1.5">
           {collapsibleKeys.length > 0 && (
@@ -396,18 +448,18 @@ function PublicHeadingToc({
               type="button"
               onClick={() => setCollapsed(allCollapsed ? new Set() : new Set(collapsibleKeys))}
               className="rounded-md px-1.5 py-1 text-[10px] font-semibold text-gray-400 transition-colors hover:bg-gray-50 hover:text-gray-600"
-              title={allCollapsed ? "展开全部标题" : "收起全部标题"}
+              title={allCollapsed ? labels.expandAll : labels.collapseAll}
             >
-              {allCollapsed ? "展开" : "收起"}
+              {allCollapsed ? labels.expand : labels.collapse}
             </button>
           )}
           <span className="rounded-full bg-gray-50 px-2 py-1 font-mono text-[10px] font-bold text-gray-400">{headings.length}</span>
         </div>
       </div>
       {headings.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-gray-200 px-4 py-8 text-center text-xs leading-6 text-gray-400">正文暂无可用标题</div>
+        <div className="rounded-xl border border-dashed border-gray-200 px-4 py-8 text-center text-xs leading-6 text-gray-400">{labels.noHeadings}</div>
       ) : (
-        <nav className="space-y-0.5" aria-label="文章目录">
+        <nav className="space-y-0.5" aria-label={labels.toc}>
           {visibleHeadings.map((heading) => {
             const key = getMarkdownHeadingKey(heading);
             const hasChildren = heading.children.length > 0;
@@ -426,7 +478,7 @@ function PublicHeadingToc({
                   type="button"
                   onClick={() => toggleHeading(key)}
                   className={`mt-1.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-md transition-colors ${accent === "teal" ? "hover:bg-teal-100 hover:text-teal-700" : "hover:bg-indigo-100 hover:text-indigo-700"}`}
-                  aria-label={isCollapsed ? `展开 ${heading.text}` : `收起 ${heading.text}`}
+                  aria-label={isCollapsed ? `${labels.expand} ${heading.text}` : `${labels.collapse} ${heading.text}`}
                   aria-expanded={!isCollapsed}
                 >
                   {isCollapsed ? <ChevronRight className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
