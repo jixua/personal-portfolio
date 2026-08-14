@@ -700,8 +700,8 @@ body {
   .ag-marquee span { transition:transform .25s ease,border-color .25s ease,background-color .25s ease,box-shadow .25s ease; }
   .ag-marquee span:hover { transform:scale(1.05); border-color:#d7d9d7; background:#fff; box-shadow:0 8px 22px rgba(15,17,18,.08); }
 }
-.ag-source-footer .ag-source-brand { color:#fff; }
-.ag-source-footer .ag-source-brand small { border-left-color:#424648; color:#9ca1a4; }
+.ag-source-footer .ag-source-brand { color:#151719; }
+.ag-source-footer .ag-source-brand small { border-left-color:#d4d6d3; color:#73787b; }
 .ag-newsletter { height:46px; display:flex; border-bottom:1px solid #3a3d3f; }
 .ag-newsletter input { min-width:0; flex:1; border:0; outline:0; background:transparent; color:#fff; }
 .ag-newsletter button { width:42px; display:grid; place-items:center; border:0; background:transparent; color:var(--ag-cyan); cursor:pointer; }

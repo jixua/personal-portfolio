@@ -27,10 +27,10 @@ export function Footer() {
             <div className="w-6 h-6 bg-black rounded-md flex items-center justify-center text-white"><span className="font-mono text-sm leading-none -translate-y-[1px]">J</span></div>
             <span>JIXU SYSTEMS</span>
           </div>
-          <p className="text-sm text-gray-500 font-mono">&copy; {new Date().getFullYear()} Jixu. All rights reserved.</p>
+          <p className="text-sm text-gray-500 font-mono">&copy; {new Date().getFullYear()} Jixu. {zh ? "保留所有权利。" : "All rights reserved."}</p>
         </div>
         <div className="flex items-center gap-4">
-          <Link to="/admin" className="p-3 text-gray-300 hover:text-indigo-600 hover:bg-indigo-50 rounded-full transition-all" title="内容管理后台"><Lock className="w-5 h-5" /></Link>
+          <Link to="/admin" className="p-3 text-gray-300 hover:text-indigo-600 hover:bg-indigo-50 rounded-full transition-all" title={zh ? "内容管理后台" : "Content administration"}><Lock className="w-5 h-5" /></Link>
           <a href="https://github.com/jixua" target="_blank" rel="noopener noreferrer" className="p-3 text-gray-400 hover:text-black hover:bg-gray-100 rounded-full transition-all"><Github className="w-5 h-5" /></a>
         </div>
       </div>

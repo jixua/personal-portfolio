@@ -51,9 +51,9 @@ export default function App() {
           <Route path="/portfolio" element={<MainLayout><Portfolio /></MainLayout>} />
           <Route path="/portfolio/:id" element={<MainLayout><ProjectDetail /></MainLayout>} />
           <Route path="/blog" element={<MainLayout><BlogLanding /></MainLayout>} />
-          <Route path="/blog/read" element={<MainLayout><BlogPage mode="blog" backPath="/blog" backLabel="返回博客导航" /></MainLayout>} />
+          <Route path="/blog/read" element={<MainLayout><BlogPage mode="blog" backPath="/blog" /></MainLayout>} />
           <Route path="/interview" element={<MainLayout><InterviewLanding /></MainLayout>} />
-          <Route path="/interview/read" element={<MainLayout><BlogPage mode="docs" backPath="/interview" backLabel="返回面经导航" /></MainLayout>} />
+          <Route path="/interview/read" element={<MainLayout><BlogPage mode="docs" backPath="/interview" /></MainLayout>} />
           <Route path="/skills/:slug" element={<MainLayout><SkillDetail /></MainLayout>} />
           <Route path="/admin" element={<AdminPage />} />
         </Routes>
