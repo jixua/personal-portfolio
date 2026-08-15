@@ -1,6 +1,5 @@
-import { useState } from "react";
 import { motion } from "motion/react";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, BookOpen, Code2, Layers3, Pin } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useData } from "../context/DataContext";
 import { useHomeLanguage } from "../context/HomeLanguageContext";
@@ -9,50 +8,74 @@ export function Portfolio() {
   const { projects } = useData();
   const { language } = useHomeLanguage();
   const zh = language === "zh";
-  const [activeFilter, setActiveFilter] = useState("All");
-  const categories = ["All", ...Array.from(new Set(projects.map((project) => project.category).filter(Boolean))) as string[]];
-  const visibleProjects = activeFilter === "All" ? projects : projects.filter((project) => project.category === activeFilter);
 
   return (
     <div className="archive-page" lang={zh ? "zh-CN" : "en"}>
       <header className="archive-hero">
         <div className="ag-shell">
           <div className="archive-hero__top">
-            <p className="inner-page-kicker">WORK / SELECTED SYSTEMS</p>
+            <p className="inner-page-kicker">WORK / PORTFOLIO</p>
             <span>{String(projects.length).padStart(2, "0")} PROJECTS · CASE STUDIES</span>
           </div>
-          <h1>{zh ? "把作品，写成工程证据。" : "Systems with a point of view."}</h1>
-          <div className="archive-hero__bottom">
-            <p>{zh ? "从知识基础设施、职业内容平台到 MCP 聚合网关：每个项目都记录真实约束、核心决策、系统边界与可验证结果。" : "A selective archive of knowledge infrastructure, product platforms, and developer tooling—each grounded in constraints, decisions, boundaries, and evidence."}</p>
-            <div className="archive-filters" aria-label={zh ? "项目分类" : "Project categories"}>
-              {categories.map((category) => (
-                <button key={category} type="button" className={activeFilter === category ? "is-active" : ""} onClick={() => setActiveFilter(category)}>
-                  {category === "All" ? (zh ? "全部作品" : "All work") : category}
-                </button>
-              ))}
+          <div className="archive-hero__layout">
+            <div className="archive-hero__copy">
+              <h1>{zh ? <><span>以系统，</span><span>表达观点。</span></> : "Systems with a point of view."}</h1>
+              <p>{zh ? "从知识检索到职业平台与开发者基础设施，每个项目都把经验带入下一次实践。" : "From knowledge retrieval to career platforms and developer infrastructure, each project carries lessons into the next."}</p>
             </div>
+            <aside className="archive-hero__summary" aria-label={zh ? "项目概览" : "Project overview"}>
+              <div className="archive-hero__count">
+                <span>{zh ? "项目" : "PROJECTS"}</span>
+                <strong>{String(projects.length).padStart(2, "0")}</strong>
+              </div>
+              <div className="archive-hero__capabilities">
+                <span>{zh ? "能力范围" : "CAPABILITIES"}</span>
+                <div>
+                  <p><BookOpen size={24} strokeWidth={1.6} /><strong>{zh ? <>知识<br />基础设施</> : <>Knowledge<br />Infrastructure</>}</strong></p>
+                  <p><Layers3 size={24} strokeWidth={1.6} /><strong>{zh ? <>产品<br />平台</> : <>Product<br />Platform</>}</strong></p>
+                  <p><Code2 size={24} strokeWidth={1.6} /><strong>{zh ? <>开发者<br />基础设施</> : <>Developer<br />Infrastructure</>}</strong></p>
+                </div>
+              </div>
+            </aside>
           </div>
         </div>
       </header>
 
-      <main className="ag-shell archive-list">
-        {visibleProjects.map((project, index) => (
-          <motion.div key={project.id} initial={{ opacity: 0, y: 22 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "-80px" }} transition={{ duration: .45, delay: index * .06 }}>
-            <Link to={`/portfolio/${project.id}`} className="archive-project-row">
-              <span className="archive-project-row__index">{project.num || String(index + 1).padStart(2, "0")}</span>
-              <div className="archive-project-row__image"><img src={project.thumbnailUrl || project.imageUrl} alt={project.title} /></div>
-              <div className="archive-project-row__copy">
-                <span className="archive-project-row__meta">{project.category || "PROJECT"} · {project.period || "IN DEVELOPMENT"}</span>
-                <h2>{project.title}</h2>
-                <p>{project.description}</p>
-                <div className="archive-project-row__tags">{(project.stack ?? project.tags).slice(0, 5).map((tag) => <span key={tag}>{tag}</span>)}</div>
-              </div>
-              <ArrowUpRight className="archive-project-row__arrow" size={19} />
-            </Link>
-          </motion.div>
-        ))}
-        {!visibleProjects.length && <div className="missing-page">{zh ? "该分类暂无项目。" : "No projects in this category."}</div>}
-      </main>
+      <section className="archive-story" aria-labelledby="archive-story-title">
+        <div className="ag-shell">
+          <h2 id="archive-story-title" className="inner-page-kicker archive-story__label">PROJECT MAP / CONNECTED WORK</h2>
+
+          <div className="archive-story__track">
+            {projects.map((project, index) => (
+              <motion.div
+                className="archive-story__item"
+                key={project.id}
+                initial={{ opacity: 0, y: 30 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, margin: "-100px" }}
+                transition={{ duration: .55, delay: Math.min(index * .08, .28) }}
+              >
+                <Link to={`/portfolio/${project.id}`} className="archive-story__card" aria-label={`${project.title} — ${zh ? "查看项目" : "View project"}`}>
+                  <span className="archive-story__pin" aria-hidden="true"><Pin size={21} fill="currentColor" /></span>
+                  <div className="archive-story__media">
+                    <img src={project.thumbnailUrl || project.imageUrl} alt="" />
+                    <strong>{project.num || String(index + 1).padStart(2, "0")}</strong>
+                  </div>
+                  <div className="archive-story__copy">
+                    <span>{project.category || "PROJECT"} · {project.period || "ONGOING"}</span>
+                    <h3>{project.title}</h3>
+                    <p>{project.description}</p>
+                    <div>
+                      <small>{(project.stack ?? project.tags).slice(0, 2).join(" / ")}</small>
+                      <ArrowUpRight size={17} />
+                    </div>
+                  </div>
+                </Link>
+              </motion.div>
+            ))}
+          </div>
+        </div>
+      </section>
+
     </div>
   );
 }

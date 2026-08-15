@@ -20,6 +20,18 @@ const DataContext = createContext<DataContextType>({
   refresh: () => {},
 });
 
+const hiddenInterviewSections = new Set(["llm", "项目实习", "微服务", "设计模式"]);
+
+function normalizeSectionTitle(title: string) {
+  return title.trim().toLowerCase().replace(/\s+/g, "").replace(/[&＆]/g, "");
+}
+
+function filterInterviewSections(nodes: DocNode[]): DocNode[] {
+  return nodes
+    .filter((node) => !hiddenInterviewSections.has(normalizeSectionTitle(node.title)))
+    .map((node) => node.children ? { ...node, children: filterInterviewSections(node.children) } : node);
+}
+
 function parseArray(value: unknown): any[] {
   if (Array.isArray(value)) return value;
   if (typeof value !== "string" || value.trim() === "") return [];
@@ -53,6 +65,35 @@ function mapApiProject(p: any): Project {
     link: p.link || undefined,
     github: p.github || undefined,
   };
+}
+
+function normalizeProjectIdentity(value?: string) {
+  return value?.trim().toLowerCase().replace(/[\s_-]+/g, "") ?? "";
+}
+
+function isSameProject(fallback: Project, remote: Project) {
+  const fallbackTitle = normalizeProjectIdentity(fallback.title);
+  const remoteTitle = normalizeProjectIdentity(remote.title);
+  const sameTitle = Boolean(fallbackTitle && remoteTitle && fallbackTitle === remoteTitle);
+  const sameNumber = Boolean(fallback.num && remote.num && fallback.num === remote.num);
+  return sameTitle || sameNumber;
+}
+
+function mergeProjects(fallback: Project[], remote: Project[]) {
+  const usedRemoteIndexes = new Set<number>();
+  const merged = fallback.map((project) => {
+    const remoteIndex = remote.findIndex(
+      (candidate, index) => !usedRemoteIndexes.has(index) && isSameProject(project, candidate),
+    );
+    if (remoteIndex === -1) return project;
+    usedRemoteIndexes.add(remoteIndex);
+    return remote[remoteIndex];
+  });
+
+  return [
+    ...merged,
+    ...remote.filter((_, index) => !usedRemoteIndexes.has(index)),
+  ];
 }
 
 function mapApiPost(p: any): BlogPost {
@@ -105,13 +146,9 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
         expRes.ok ? expRes.json() : [],
       ]);
       const mappedProjects = apiProjects.map(mapApiProject);
-      const canonicalIds = new Set(fallbackProjects.map((project) => project.id));
-      setProjects([
-        ...fallbackProjects,
-        ...mappedProjects.filter((project) => !canonicalIds.has(project.id)),
-      ]);
+      setProjects(mergeProjects(fallbackProjects, mappedProjects));
       setPosts(apiPosts.length ? apiPosts.map(mapApiPost) : blogPosts);
-      setDocs(apiDocs as DocNode[]);
+      setDocs(filterInterviewSections(apiDocs as DocNode[]));
       setExperiences(apiExp.map(mapApiExperience));
     } catch (error) {
       console.error("Failed to load database content", error);

@@ -1,11 +1,13 @@
 import { useEffect } from "react";
 import { motion } from "motion/react";
-import { ArrowRight, ArrowUpRight, BookOpen, CheckCircle2, Github, Mail } from "lucide-react";
+import { ArrowRight, ArrowUpRight, BookOpen, Github, Mail } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useHomeLanguage } from "../context/HomeLanguageContext";
 import { useData } from "../context/DataContext";
 import { knowledgeDocs as fallbackKnowledgeDocs, projects as fallbackProjects } from "../data";
 import { skillDefinitions } from "../skills";
+import { fallbackBlogCover, getBlogCover } from "../blogCovers";
+import { ProjectCoverflow } from "../components/ProjectCoverflow";
 
 const SOURCE = "https://template-agenta.vercel.app";
 const DEVICON_SOURCE = "https://cdn.jsdelivr.net/gh/devicons/devicon@v2.17.0/icons";
@@ -119,15 +121,9 @@ const homeCopy = {
     floatingLabel: "LINKSPEC SKILL 场景",
     floatingTitle: <>沉淀可复用的 Skill。</>,
     floatingTitleLabel: "沉淀可复用的 Skill。",
-    floatingDescription: "源自 LinkCV 真实研发流程，覆盖决策、实现、验证与发布。",
+    floatingDescription: "源自开发实践中沉淀的通用经验，覆盖决策、实现、验证与发布。",
   },
 } as const;
-
-const processImages = [
-  "/assets/agenta-source/human-step.jpg",
-  "/assets/agenta-source/astronot-step.png",
-  "/assets/agenta-source/flower-step.png",
-] as const;
 
 function Marquee({ items, reverse = false }: { items: Capability[]; reverse?: boolean }) {
   return (
@@ -296,7 +292,11 @@ export function Landing() {
             <Link to={latestPost ? `/blog/read?id=${latestPost.id}` : "/blog"} className="home-latest-note" aria-label={copy.articleCta}>
               <span className="home-latest-note__inner">
                 <span className="home-latest-note__image">
-                  <img src="/assets/figma-home/quiet-signal/quiet-signal-anime-v1.webp" alt="Abstract pixel-oil editorial landscape" />
+                  <img
+                    src={getBlogCover(latestPost)}
+                    alt={latestPost ? `${latestPost.title} 封面插画` : "技术文章封面插画"}
+                    onError={(event) => { event.currentTarget.src = fallbackBlogCover; }}
+                  />
                   <span>{copy.articleLabel}</span>
                 </span>
                 <span className="home-latest-note__copy">
@@ -333,39 +333,7 @@ export function Landing() {
             <p>{copy.howDescription}</p>
           </div>
 
-          <div className="home-process-grid">
-            {featuredProjects.map((project, index) => {
-              const projectTags = (project.stack?.length ? project.stack : project.tags).slice(0, 3);
-              const image = project.thumbnailUrl || (projects.length ? project.imageUrl : processImages[index]) || processImages[index];
-              return (
-              <motion.article
-                className="home-process-card"
-                key={project.id}
-                initial={{ opacity: 0, y: 26 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: "-90px" }}
-                transition={{ duration: 0.55, delay: index * 0.08, ease: [0.22, 1, 0.36, 1] }}
-              >
-                <Link to={`/portfolio/${project.id}`} className="home-process-card__link" aria-label={`${language === "zh" ? "查看项目" : "View project"} ${project.title}`}>
-                  <div className="home-process-card__media">
-                    <img src={image} alt={project.title} onError={(event) => { event.currentTarget.src = processImages[index]; }} />
-                    <span className="home-process-card__stat"><small>{project.category || "Project"}</small><strong>{project.num || `0${index + 1}`}</strong></span>
-                  </div>
-                  <div className="home-process-card__body">
-                    <span className="home-process-card__number">{project.num || `0${index + 1}`}<i /></span>
-                    <h3>{project.title}</h3>
-                    <p>{project.description}</p>
-                    <ul>{projectTags.map((item) => <li key={item}><CheckCircle2 size={12} />{item}</li>)}</ul>
-                    <span className="home-process-card__action">{language === "zh" ? "查看项目" : "View project"}<ArrowUpRight size={14} /></span>
-                  </div>
-                </Link>
-                {index < featuredProjects.length - 1 && <ArrowRight className="home-process-card__connector" size={16} />}
-              </motion.article>
-              );
-            })}
-          </div>
-
-          <div className="home-process-progress"><span /><strong /><span /></div>
+          <ProjectCoverflow projects={featuredProjects} zh={language === "zh"} />
           <Link className="home-process-cta" to="/portfolio">{copy.processCta}<ArrowRight size={16} /></Link>
         </div>
       </section>

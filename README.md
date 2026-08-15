@@ -180,7 +180,7 @@ cp data/database.sqlite data/database.sqlite.before-oss-migration
 3. 在服务器安装生产依赖
 4. 切换 `current` symlink
 5. 重启 `personal-portfolio.service`
-6. reload Nginx
+6. 同步 HTTP/IP 兼容配置、检查并 reload Nginx
 7. 保留最近 5 个 release
 
 ## Nginx 代理
@@ -197,6 +197,14 @@ server {
     }
 }
 ```
+
+域名入口继续将 HTTP 跳转到 HTTPS；不支持 TLS 或 DNS 的客户端可通过
+`http://8.153.147.78` 访问。该入口由
+`deploy/nginx/personal-portfolio-http-ip.conf` 单独维护并在发布时自动同步。
+
+应用端口 `31001` 默认只作为 Nginx 上游使用。若需要直接访问
+`http://8.153.147.78:31001`，还必须在云安全组中单独放通 TCP `31001`；
+通常建议使用已开放的 80 端口，避免将 Node 服务直接暴露到公网。
 
 静态资源和本地上传目录可由 Nginx 直接服务并加缓存。接入 OSS 后，大部分图片流量会从 OSS 走，不再占用应用服务器带宽。
 

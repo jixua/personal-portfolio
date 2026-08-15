@@ -1,15 +1,12 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowUpRight, ChevronDown, ChevronRight, Search } from "lucide-react";
 import { useData } from "../context/DataContext";
 import { useHomeLanguage } from "../context/HomeLanguageContext";
 import type { BlogPost, DocNode } from "../data";
-
-const coverImages = [
-  "/assets/agenta-source/human-use-case.jpg",
-  "/assets/figma-home/quiet-signal/quiet-signal-anime-v1.webp",
-  "/assets/figma-home/tidal-memory/tidal-memory-pixel-oil-v2.webp",
-];
+import { OrbitSphere } from "../components/OrbitSphere";
+import { MarkdownRenderer } from "../components/MarkdownRenderer";
+import { fallbackBlogCover, getBlogCover } from "../blogCovers";
 
 type LeafDoc = DocNode & { trail: string[] };
 
@@ -100,140 +97,54 @@ export function BlogLanding() {
   const { language } = useHomeLanguage();
   const zh = language === "zh";
   const ui = zh ? {
-    heroTitle: <>写下我的思考。<br />留下可复习的知识。</>,
-    heroDescription: "博客记录工程观点，面经整理问题、知识领域与值得反复回看的思考。",
-    heroMode: "两种阅读方式，一套内容系统。",
-    selected: "篇精选",
-    loadingWriting: "正在加载精选文章…",
+    heroTitle: <>阅读工程实践。<br />连接可复习的知识。</>,
+    heroDescription: "通过博客理解工程观点，通过面经梳理问题、知识领域与可持续复习的内容。",
+    heroMode: "两种阅读方式，一个知识入口。",
+    selected: "篇博客",
+    loadingWriting: "正在加载博客文章…",
     readArticle: "阅读文章",
     noPosts: "暂时还没有已发布的博客文章。",
-    viewAllWriting: "查看全部文章",
-    questions: "题目",
+    viewAllWriting: "查看全部博客",
+    notesCount: "篇笔记",
     domains: "领域",
-    reviewed: "已复习",
-    bookmarks: "收藏",
-    viewKnowledgeMap: "视图：知识图谱",
-    openLibrary: "打开知识库",
     directory: "目录",
     searchNotes: "搜索面经",
     recentSets: "最近集合",
-    knowledgeMap: "知识图谱",
-    autoLayout: "自动布局",
-    notes: "篇笔记",
-    interviewNote: "面经笔记",
-    graphHint: <>悬停 → 高亮关系<br /><span>点击 → 更新预览</span></>,
     noNotes: "暂无可用的面经笔记。",
-    selectedNote: "当前笔记",
-    selectedFallback: "面经笔记",
-    noteEmpty: "打开完整笔记，查看问题、解释和关联概念。",
-    coreQuestion: "核心问题",
-    centralTradeoff: "这个主题背后的核心权衡是什么？",
-    revealAnswer: "展开答案 →",
-    conceptLinks: "关联概念",
-    coreConcept: "核心概念",
-    systems: "系统",
-    tradeoffs: "权衡",
-    practice: "实践",
-    notePreview: "笔记预览",
-    previewEmpty: "此处连接真实面经内容；切换图谱节点后，预览会同步更新。",
-    openFullNote: "打开完整笔记",
-    selectPreview: "选择一篇笔记进行预览。",
-    interactionModel: "交互方式",
-    browseTitle: "展开目录",
-    browseDescription: "无需离开当前页面，即可浏览知识领域与问题集合。",
-    expandCollapse: "展开 / 收起",
-    graphTitle: "关联知识",
-    graphDescription: "悬停查看相关概念，点击后同步更新右侧预览。",
-    hoverClick: "悬停 / 点击",
-    fullNoteTitle: "完整笔记",
-    fullNoteDescription: "通过明确的入口进入完整面经阅读与复习体验。",
-    openDetail: "查看详情 ↗",
-    homepagePreview: "在首页理解知识体系，同时把完整的阅读体验留给面经详情页。",
-    exploreNotes: "探索面经知识库",
-    routeBlogTitle: "完整阅读一个观点。",
-    routeBlogDescription: "通过视觉主题、内容摘要与清晰路径，阅读一篇完整的工程文章。",
-    browseArticles: "浏览全部文章",
-    routeNotesTitle: "探索相互连接的知识。",
-    routeNotesDescription: "使用目录、概念图谱和聚焦预览进行持续复习。",
-    openInterviewLibrary: "打开面经知识库",
-    keepReading: "持续阅读，持续连接。",
-    ctaDescription: "博客解释工程决策，面经让知识始终可检索。",
-    startReading: "开始阅读",
+    currentArticle: "当前文章",
   } : {
-    heroTitle: <>What I write.<br />What I keep for review.</>,
-    heroDescription: "Blog posts document engineering ideas. Interview notes organize the questions, knowledge areas, and reflections I want to revisit.",
-    heroMode: "Two views, one writing system.",
-    selected: "SELECTED",
-    loadingWriting: "Loading selected writing…",
+    heroTitle: <>Engineering in practice.<br />Knowledge worth keeping.</>,
+    heroDescription: "Use blog posts to understand engineering ideas, and interview notes to explore questions, knowledge areas, and reviewable concepts.",
+    heroMode: "Two reading modes, one knowledge entry point.",
+    selected: "BLOG POSTS",
+    loadingWriting: "Loading blog posts…",
     readArticle: "READ ARTICLE",
     noPosts: "No published blog posts yet.",
-    viewAllWriting: "VIEW ALL WRITING",
-    questions: "QUESTIONS",
+    viewAllWriting: "VIEW ALL BLOG POSTS",
+    notesCount: "NOTES",
     domains: "DOMAINS",
-    reviewed: "REVIEWED",
-    bookmarks: "BOOKMARKS",
-    viewKnowledgeMap: "VIEW: KNOWLEDGE MAP",
-    openLibrary: "OPEN LIBRARY",
     directory: "DIRECTORY",
     searchNotes: "Search notes",
     recentSets: "RECENT SETS",
-    knowledgeMap: "KNOWLEDGE MAP",
-    autoLayout: "AUTO LAYOUT",
-    notes: "notes",
-    interviewNote: "Interview note",
-    graphHint: <>HOVER → highlight relations<br /><span>CLICK → update preview</span></>,
     noNotes: "No interview notes available.",
-    selectedNote: "SELECTED NOTE",
-    selectedFallback: "INTERVIEW NOTE",
-    noteEmpty: "Open the complete note to review the question, explanation, and related concepts.",
-    coreQuestion: "CORE QUESTION",
-    centralTradeoff: "What is the central trade-off behind this topic?",
-    revealAnswer: "Reveal answer →",
-    conceptLinks: "CONCEPT LINKS",
-    coreConcept: "Core concept",
-    systems: "Systems",
-    tradeoffs: "Trade-offs",
-    practice: "Practice",
-    notePreview: "NOTE PREVIEW",
-    previewEmpty: "This preview is connected to the existing interview-note content and updates whenever a different node is selected.",
-    openFullNote: "OPEN FULL NOTE",
-    selectPreview: "Select a note to preview it.",
-    interactionModel: "Interaction model",
-    browseTitle: "Directory expanded",
-    browseDescription: "Scan domains and question sets without leaving the homepage.",
-    expandCollapse: "EXPAND / COLLAPSE",
-    graphTitle: "Graph relationship",
-    graphDescription: "Hover highlights related concepts; click updates the preview.",
-    hoverClick: "HOVER / CLICK",
-    fullNoteTitle: "Full note",
-    fullNoteDescription: "A deliberate action opens the complete notes experience.",
-    openDetail: "OPEN DETAIL ↗",
-    homepagePreview: "A homepage preview: rich enough to understand the system, restrained enough to preserve the full interview-notes product.",
-    exploreNotes: "EXPLORE INTERVIEW NOTES",
-    routeBlogTitle: "Read a complete argument.",
-    routeBlogDescription: "Long-form engineering writing with a visual premise, summary, and clear reading path.",
-    browseArticles: "BROWSE ALL ARTICLES",
-    routeNotesTitle: "Explore connected knowledge.",
-    routeNotesDescription: "A directory, concept map, and focused preview designed for repeated review.",
-    openInterviewLibrary: "OPEN INTERVIEW LIBRARY",
-    keepReading: "Keep reading. Keep connecting.",
-    ctaDescription: "Blog posts explain the decisions. Interview notes keep the knowledge retrievable.",
-    startReading: "START READING",
+    currentArticle: "CURRENT ARTICLE",
   };
   const leaves = useMemo(() => flattenDocs(docs), [docs]);
   const [selectedId, setSelectedId] = useState<string>();
   const [query, setQuery] = useState("");
   const [expanded, setExpanded] = useState<Set<string>>(new Set());
+  const hasInitializedExpanded = useRef(false);
 
   useEffect(() => {
     if (!selectedId && leaves[0]) setSelectedId(leaves[0].id);
   }, [leaves, selectedId]);
 
   useEffect(() => {
-    if (docs.length && expanded.size === 0) {
+    if (docs.length && !hasInitializedExpanded.current) {
+      hasInitializedExpanded.current = true;
       setExpanded(new Set(docs.slice(0, 2).map((node) => node.id)));
     }
-  }, [docs, expanded.size]);
+  }, [docs]);
 
   const selected = leaves.find((doc) => doc.id === selectedId) ?? leaves[0];
   const featuredPosts = posts.slice(0, 3);
@@ -241,9 +152,7 @@ export function BlogLanding() {
   const searchResults = normalizedQuery
     ? leaves.filter((doc) => `${doc.trail.join(" ")} ${doc.title} ${plainText(doc.content)}`.toLowerCase().includes(normalizedQuery)).slice(0, 8)
     : [];
-  const graphNodes = leaves.slice(0, 5);
   const domainCount = docs.filter((node) => node.isFolder).length;
-  const selectedIndex = Math.max(0, leaves.findIndex((doc) => doc.id === selected?.id));
 
   const selectDoc = (doc: DocNode) => {
     setSelectedId(doc.id);
@@ -265,15 +174,16 @@ export function BlogLanding() {
             <span>{ui.heroMode}</span>
           </div>
         </div>
+        <OrbitSphere />
       </header>
 
       <section className="writing-blog" id="blog">
         <div className="writing-shell">
           <div className="writing-section-head">
             <div>
-              <p className="writing-kicker">BLOG / SELECTED STORIES</p>
-              <h2>{zh ? "精选三篇，不堆砌卡片。" : "A short list, not a wall of cards."}</h2>
-              <p>{zh ? "每次展示三篇近期文章：以清晰的视觉主题、核心观点和阅读理由组织内容。" : "Three recent essays at a time — each with a visual premise, a clear argument, and one reason to keep reading."}</p>
+              <p className="writing-kicker">BLOG / RECENT POSTS</p>
+              <h2>{zh ? "阅读我的博客。" : "Read my blog."}</h2>
+              <p>{zh ? "这里展示近期发布的三篇博客，内容涵盖工程实践中的主题、观点与关键问题。" : "These recent posts introduce topics, perspectives, and key questions from engineering practice."}</p>
             </div>
             <span className="writing-count">{String(featuredPosts.length).padStart(2, "0")} {ui.selected}</span>
           </div>
@@ -284,7 +194,11 @@ export function BlogLanding() {
             ) : featuredPosts.length ? featuredPosts.map((post, index) => (
               <Link key={post.id} to={`/blog/read?id=${post.id}`} className="writing-post">
                 <div className="writing-post__cover">
-                  <img src={coverImages[index % coverImages.length]} alt="" />
+                  <img
+                    src={getBlogCover(post)}
+                    alt={`${post.title} 封面插画`}
+                    onError={(event) => { event.currentTarget.src = fallbackBlogCover; }}
+                  />
                   <span>{String(index + 1).padStart(2, "0")}</span>
                 </div>
                 <div className="writing-post__copy">
@@ -300,7 +214,7 @@ export function BlogLanding() {
           </div>
 
           <div className="writing-section-foot">
-            <span>{zh ? "全部文章仍可按主题、系统和年份检索。" : "The archive remains searchable by topic, system, and year."}</span>
+            <span>{zh ? "更多博客可按主题、系统和年份继续浏览。" : "Browse more blog posts by topic, system, or year."}</span>
             <Link to="/blog/read">{ui.viewAllWriting} <ArrowUpRight size={14} /></Link>
           </div>
         </div>
@@ -311,10 +225,10 @@ export function BlogLanding() {
           <div className="writing-interview__head">
             <div>
               <p className="writing-kicker">INTERVIEW NOTES / LIVE EXPLORER</p>
-              <h2>{zh ? <>可探索的知识目录，<br />不再是文章卡片墙。</> : <>A directory you can explore,<br />not another article grid.</>}</h2>
-              <p>{zh ? "浏览目录树与知识关系，先预览选中笔记，再进入完整面经知识库。" : "Browse the tree, follow concept relationships, and preview a selected note before opening the complete knowledge base."}</p>
+              <h2>{zh ? <>按目录浏览，<br />直接阅读面经。</> : <>Browse interview notes<br />by category.</>}</h2>
+              <p>{zh ? "从左侧目录选择一篇面经，在页面中直接阅读完整内容。" : "Choose a note from the directory and read the complete content in place."}</p>
             </div>
-            <div><span>{String(leaves.length).padStart(2, "0")} {ui.questions}</span><span>{String(domainCount).padStart(2, "0")} {ui.domains}</span></div>
+            <div><span>{String(leaves.length).padStart(2, "0")} {ui.notesCount}</span><span>{String(domainCount).padStart(2, "0")} {ui.domains}</span></div>
           </div>
 
           <div className="notes-window">
@@ -323,15 +237,6 @@ export function BlogLanding() {
               <strong>JIXU NOTES&nbsp; / &nbsp;Interview Knowledge Base</strong>
               <span>SEARCH&nbsp;&nbsp;⌘K</span>
             </div>
-            <div className="notes-stats">
-              <div><strong>{leaves.length}</strong><small>{ui.questions}</small></div>
-              <div><strong>{domainCount}</strong><small>{ui.domains}</small></div>
-              <div><strong>{Math.min(42, leaves.length)}</strong><small>{ui.reviewed}</small></div>
-              <div><strong>{Math.min(12, leaves.length)}</strong><small>{ui.bookmarks}</small></div>
-              <span>{ui.viewKnowledgeMap}</span>
-              <Link to={selected ? `/interview/read?id=${selected.id}` : "/interview/read"}>{ui.openLibrary} <ArrowUpRight size={12} /></Link>
-            </div>
-
             <div className="notes-workspace">
               <aside className="writing-tree">
                 <label>{ui.directory}</label>
@@ -351,71 +256,22 @@ export function BlogLanding() {
                 <div className="writing-tree__sets"><label>{ui.recentSets}</label><span>Spring Backend</span><span>Platform Engineering</span><span>AI Infra</span></div>
               </aside>
 
-              <div className="notes-graph">
-                <div className="notes-graph__label"><span>{ui.knowledgeMap}</span><button type="button">{ui.autoLayout}</button></div>
-                {leaves.length ? (
-                  <div className="notes-graph__canvas">
-                    <button type="button" className="knowledge-node knowledge-node--root"><i />Backend Map<small>{leaves.length} {ui.notes}</small></button>
-                    <div className="knowledge-level knowledge-level--domains">
-                      {docs.filter((node) => node.isFolder).slice(0, 3).map((node) => (
-                        <button type="button" className="knowledge-node" key={node.id} onClick={() => setExpanded((current) => new Set([...current, node.id]))}><i />{node.title}<small>{flattenDocs(node.children ?? []).length} {ui.notes}</small></button>
-                      ))}
-                    </div>
-                    <div className="knowledge-level knowledge-level--notes">
-                      {graphNodes.slice(0, 3).map((doc) => (
-                        <button type="button" key={doc.id} className={`knowledge-node ${selected?.id === doc.id ? "is-active" : ""}`} onClick={() => selectDoc(doc)}><i />{doc.title}<small>{doc.trail.at(-1) || ui.interviewNote}</small></button>
-                      ))}
-                    </div>
-                    <div className="knowledge-level knowledge-level--notes last">
-                      {graphNodes.slice(3, 5).map((doc) => (
-                        <button type="button" key={doc.id} className={`knowledge-node ${selected?.id === doc.id ? "is-active" : ""}`} onClick={() => selectDoc(doc)}><i />{doc.title}<small>{doc.trail.at(-1) || ui.interviewNote}</small></button>
-                      ))}
-                    </div>
-                    <div className="notes-graph__hint">{ui.graphHint}</div>
-                  </div>
-                ) : <div className="writing-empty">{ui.noNotes}</div>}
-              </div>
-
-              <aside className="notes-preview">
-                <label>{ui.selectedNote}</label>
+              <article className="notes-article">
                 {selected ? <>
-                  <span className="notes-preview__domain">{selected.trail.at(-1) || ui.selectedFallback}</span>
-                  <h3>{selected.title}</h3>
-                  <p>{plainText(selected.content).slice(0, 116) || ui.noteEmpty}</p>
-                  <label>{ui.coreQuestion}</label>
-                  <div className="notes-preview__question">{ui.centralTradeoff}<small>{ui.revealAnswer}</small></div>
-                  <label>{ui.conceptLinks}</label>
-                  <div className="notes-preview__chips"><span>{ui.coreConcept}</span><span>{selected.trail.at(-1) || ui.systems}</span><span>{ui.tradeoffs}</span><span>{ui.practice}</span></div>
-                  <label>{ui.notePreview}</label>
-                  <p>{plainText(selected.content).slice(116, 310) || ui.previewEmpty}</p>
-                  <Link className="notes-preview__open" to={`/interview/read?id=${selected.id}`}>{ui.openFullNote} <ArrowUpRight size={16} /></Link>
-                </> : <div className="writing-empty">{ui.selectPreview}</div>}
-              </aside>
+                  <div className="notes-article__header">
+                    <span>{ui.currentArticle}</span>
+                    <small>{selected.trail.join(" / ")}</small>
+                    <h3>{selected.title}</h3>
+                  </div>
+                  <MarkdownRenderer className="notes-article__markdown reading-markdown" content={selected.content} />
+                </> : <div className="writing-empty">{ui.noNotes}</div>}
+              </article>
             </div>
           </div>
 
-          <p className="writing-interaction-label">{ui.interactionModel}</p>
-          <div className="writing-states">
-            <article><small>01 / BROWSE</small><h3>{ui.browseTitle}</h3><p>{ui.browseDescription}</p><span>{ui.expandCollapse}</span></article>
-            <article className="is-active"><small>02 / SELECT</small><h3>{ui.graphTitle}</h3><p>{ui.graphDescription}</p><span>{ui.hoverClick}</span></article>
-            <article><small>03 / OPEN</small><h3>{ui.fullNoteTitle}</h3><p>{ui.fullNoteDescription}</p><span>{ui.openDetail}</span></article>
-          </div>
-          <div className="writing-section-foot"><span>{ui.homepagePreview}</span><Link to={selected ? `/interview/read?id=${selected.id}` : "/interview/read"}>{ui.exploreNotes} <ArrowUpRight size={14} /></Link></div>
         </div>
       </section>
 
-      <section className="writing-routes">
-        <div className="writing-shell">
-          <p className="writing-kicker">ONE CONTENT CENTER / TWO READING MODES</p>
-          <h2>{zh ? "选择适合问题的阅读方式。" : "Choose the format that fits the question."}</h2>
-          <p>{zh ? "博客用于展开观点，面经用于关联复习。" : "Essays for arguments. Interview notes for connected review."}</p>
-          <div>
-            <a href="#blog"><small>01 / BLOG</small><h3>{ui.routeBlogTitle}</h3><p>{ui.routeBlogDescription}</p><span>{ui.browseArticles} <ArrowUpRight size={15} /></span></a>
-            <a href="#interview" className="is-cyan"><small>02 / INTERVIEW NOTES</small><h3>{ui.routeNotesTitle}</h3><p>{ui.routeNotesDescription}</p><span>{ui.openInterviewLibrary} <ArrowUpRight size={15} /></span></a>
-          </div>
-          <div className="writing-cta"><div><small>WRITING IS A SYSTEM FOR THINKING</small><h2>{ui.keepReading}</h2><p>{ui.ctaDescription}</p></div><a href="#top">{ui.startReading} <ArrowUpRight size={15} /></a></div>
-        </div>
-      </section>
     </div>
   );
 }

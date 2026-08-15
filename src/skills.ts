@@ -64,7 +64,7 @@ export const skillDefinitions: SkillDefinition[] = [
   {
     slug: "flow-router",
     source: `${LINKCV_SKILLS}/flow-router/SKILL.md`,
-    image: "/assets/linkspec-skills/flow-router.webp",
+    image: "/assets/anthropic-skills/flow-router.webp",
     featured: true,
     stack: ["Issue", "Scope", "Risk", "Workflow"],
     en: {
@@ -93,7 +93,7 @@ export const skillDefinitions: SkillDefinition[] = [
   {
     slug: "solution-generator",
     source: `${LINKCV_SKILLS}/solution-generator/SKILL.md`,
-    image: "/assets/linkspec-skills/solution-generator.webp",
+    image: "/assets/anthropic-skills/solution-generator.webp",
     stack: ["Requirements", "Architecture", "Contracts", "Spec"],
     en: {
       name: "Solution Generator",
@@ -121,7 +121,7 @@ export const skillDefinitions: SkillDefinition[] = [
   {
     slug: "acceptance-generator",
     source: `${LINKCV_SKILLS}/acceptance-generator/SKILL.md`,
-    image: "/assets/linkspec-skills/acceptance-generator.webp",
+    image: "/assets/anthropic-skills/acceptance-generator.webp",
     stack: ["Gherkin", "Behavior", "State", "Acceptance"],
     en: {
       name: "Acceptance Generator",
@@ -149,7 +149,7 @@ export const skillDefinitions: SkillDefinition[] = [
   {
     slug: "implementation-execution",
     source: `${LINKCV_SKILLS}/implementation-execution/SKILL.md`,
-    image: "/assets/linkspec-skills/implementation-execution.webp",
+    image: "/assets/anthropic-skills/implementation-execution.webp",
     stack: ["React", "FastAPI", "MySQL", "Delivery"],
     en: {
       name: "Implementation Execution",
@@ -177,7 +177,7 @@ export const skillDefinitions: SkillDefinition[] = [
   {
     slug: "test-authoring",
     source: `${LINKCV_SKILLS}/test-authoring/SKILL.md`,
-    image: "/assets/linkspec-skills/test-authoring.webp",
+    image: "/assets/anthropic-skills/test-authoring.webp",
     stack: ["Vitest", "RTL", "Pytest", "HTTPX"],
     en: {
       name: "Test Authoring",
@@ -205,7 +205,7 @@ export const skillDefinitions: SkillDefinition[] = [
   {
     slug: "run-all-tests",
     source: `${LINKCV_SKILLS}/run-all-tests/SKILL.md`,
-    image: "/assets/linkspec-skills/run-all-tests.webp",
+    image: "/assets/anthropic-skills/run-all-tests.webp",
     compact: true,
     stack: ["Typecheck", "Build", "Tests", "Evidence"],
     en: {
@@ -234,7 +234,7 @@ export const skillDefinitions: SkillDefinition[] = [
   {
     slug: "code-review-and-quality",
     source: `${LINKCV_SKILLS}/code-review-and-quality/SKILL.md`,
-    image: "/assets/linkspec-skills/code-review-and-quality.webp",
+    image: "/assets/anthropic-skills/code-review-and-quality.webp",
     compact: true,
     stack: ["Correctness", "Security", "Contracts", "Risk"],
     en: {
@@ -263,7 +263,7 @@ export const skillDefinitions: SkillDefinition[] = [
   {
     slug: "branch-pr-workflow",
     source: `${LINKCV_SKILLS}/branch-pr-workflow/SKILL.md`,
-    image: "/assets/linkspec-skills/branch-pr-workflow.webp",
+    image: "/assets/anthropic-skills/branch-pr-workflow.webp",
     compact: true,
     stack: ["Git", "GitHub", "Branch", "Pull Request"],
     en: {
@@ -291,70 +291,70 @@ export const skillDefinitions: SkillDefinition[] = [
   },
   workflowSkill({
     slug: "module-planning",
-    image: "/assets/figma-home/tidal-memory/tidal-memory-pixel-oil-v1.webp",
+    image: "/assets/anthropic-skills/module-planning.webp",
     stack: ["Discovery", "Product", "Architecture", "Lark"],
     en: ["Module Planning", "Converge a module before it becomes a solution or code.", "Investigates real repository facts and product assumptions, then closes high-impact decisions before downstream design begins.", "Product Planning", "Upstream", "Keep an entire module from entering delivery with unresolved business foundations."],
     zh: ["模块规划", "在进入方案或代码前，先收敛完整模块。", "基于真实仓库与产品材料调查事实，逐项收敛高影响决策，再交给下游方案设计。", "模块规划", "上游", "避免整个模块带着未解决的业务前提进入交付。"],
   }),
   workflowSkill({
     slug: "decision-grilling",
-    image: "/assets/figma-home/quiet-signal/quiet-signal-anime-v1.webp",
+    image: "/assets/anthropic-skills/decision-grilling.webp",
     stack: ["Decision", "Trade-off", "Risk", "Evidence"],
     en: ["Decision Grilling", "Pressure-test one real decision branch at a time.", "Questions blocking choices in dependency order and makes the recommended answer and its impact explicit.", "Decision Gate", "Focused", "Turn hidden assumptions into decisions the team can defend."],
     zh: ["决策盘问", "沿依赖顺序，逐项压力测试真实决策。", "一次处理一个阻塞性选择，明确推荐答案、影响与是否需要重新规划。", "决策门禁", "聚焦", "把隐藏假设转化为团队能够解释和承担的决策。"],
   }),
   workflowSkill({
     slug: "contract-guard",
-    image: "/assets/figma-home/signal-architect/signal-architect-default-v1.webp",
+    image: "/assets/anthropic-skills/contract-guard.webp",
     stack: ["API", "Compatibility", "Data", "Security"],
     en: ["Contract Guard", "Expose compatibility impact before a shared contract changes.", "Analyzes structure, semantics, consumers, data, permissions, and deployment impact across public contracts.", "Contract Analysis", "Guard", "Prevent local edits from silently breaking downstream consumers."],
     zh: ["契约影响分析", "在公共契约变化前，显式暴露兼容性影响。", "分析结构、语义、消费方、数据、权限与部署影响，形成必须同步的清单。", "契约分析", "守卫", "避免局部修改静默破坏下游消费方。"],
   }),
   workflowSkill({
     slug: "mysql-ddl-conventions",
-    image: "/assets/figma-home/signal-voyager/signal-voyager-anime-v1.webp",
+    image: "/assets/anthropic-skills/mysql-ddl-conventions.webp",
     stack: ["MySQL", "Schema", "Index", "Constraint"],
     en: ["MySQL Schema Design", "Turn a conceptual model into a reviewable physical schema.", "Designs MySQL tables, keys, constraints, indexes, time semantics, states, and character sets for production use.", "Data Design", "Specialist", "Make data contracts explicit before migration code exists."],
     zh: ["MySQL 表结构设计", "将概念数据模型落成可评审的物理 Schema。", "设计生产级表、字段、主外键、约束、索引、时间语义、状态与字符集。", "数据设计", "专项", "在迁移代码出现前先明确数据契约。"],
   }),
   workflowSkill({
     slug: "alembic-migration",
-    image: "/assets/figma-home/tidal-memory/tidal-memory-pixel-oil-v2.webp",
+    image: "/assets/anthropic-skills/alembic-migration.webp",
     stack: ["Alembic", "SQLAlchemy", "Upgrade", "Rollback"],
     en: ["Alembic Migration", "Ship schema changes with an upgrade and rollback story.", "Builds and verifies revision chains, paired SQL, backfills, compatibility releases, and schema-drift recovery.", "Schema Migration", "Database", "Make database evolution repeatable, reversible, and reviewable."],
     zh: ["Alembic 数据迁移", "让 Schema 变更具备升级、回滚与验证路径。", "构建并校验 Revision 链、配对 SQL、数据回填、兼容发布与漂移恢复。", "结构迁移", "数据库", "让数据库演进可重复、可回退、可审查。"],
   }),
   workflowSkill({
     slug: "config-contract-sync",
-    image: "/assets/figma-home/tidal-memory/tidal-memory-pixel-oil-v3.webp",
+    image: "/assets/anthropic-skills/config-contract-sync.webp",
     stack: ["Environment", "Vite", "FastAPI", "Compose"],
     en: ["Configuration Contract Sync", "Trace one configuration value through every runtime boundary.", "Finds dead values, unread variables, override order, proxy drift, and service-address mismatches across the stack.", "Configuration", "Consistency", "Ensure configuration changes reach the runtime that actually consumes them."],
     zh: ["配置契约一致性", "追踪一个配置值穿过所有运行时边界。", "定位死值、未读取变量、覆盖优先级、代理漂移与服务地址不一致。", "配置治理", "一致性", "确保配置修改真正抵达消费它的运行时。"],
   }),
   workflowSkill({
     slug: "manual-acceptance",
-    image: "/assets/projects/linkcv-career-workspace-v1.jpg",
+    image: "/assets/anthropic-skills/manual-acceptance.webp",
     stack: ["Browser", "E2E", "Visual", "Evidence"],
     en: ["Manual Acceptance", "Verify cross-system behavior where automation stops.", "Creates evidence-driven browser checks for cookies, uploads, downloads, PDFs, visual behavior, and real Web-to-API flows.", "E2E Acceptance", "Human Gate", "Keep unexecuted manual checks from being reported as passed."],
     zh: ["人工端到端验收", "在自动化止步之处验证跨系统真实行为。", "为 Cookie、上传下载、PDF、视觉行为及 Web 到 API 链路生成证据化验收清单。", "端到端验收", "人工门禁", "避免尚未执行的人工检查被误报为通过。"],
   }),
   workflowSkill({
     slug: "feature-completion-audit",
-    image: "/assets/projects/linkrag-knowledge-convergence-v1.jpg",
+    image: "/assets/anthropic-skills/feature-completion-audit.webp",
     stack: ["Requirements", "Coverage", "Evidence", "Audit"],
     en: ["Feature Completion Audit", "Decide whether a feature is truly complete against its source.", "Independently checks requirement coverage, acceptance alignment, boundaries, integration, tests, and scope deviation.", "Completion Audit", "Evidence", "Replace 'looks done' with a traceable readiness conclusion."],
     zh: ["功能完成度审计", "对照需求源头，判断功能是否真正完成。", "独立核验需求覆盖、验收对齐、正确性边界、契约集成、测试证据与范围偏离。", "完成度审计", "证据", "用可追溯结论替代“看起来做完了”。"],
   }),
   workflowSkill({
     slug: "incident-triage",
-    image: "/assets/projects/linkcli-trusted-gateway-v1.jpg",
+    image: "/assets/anthropic-skills/incident-triage.webp",
     stack: ["Logs", "Network", "Runtime", "Diagnosis"],
     en: ["Incident Triage", "Follow evidence across the full runtime chain before fixing.", "Separates network, configuration, migration, session, data, code, build, deployment, and dependency failures.", "Diagnostics", "Read-only", "Find the actual failing boundary before authorizing a repair."],
     zh: ["故障分诊", "沿完整运行链路追踪证据，再决定如何修复。", "区分网络、配置、迁移、登录态、数据、代码、构建、部署与外部依赖故障。", "故障诊断", "只读", "在授权修复前先找到真正失败的边界。"],
   }),
   workflowSkill({
     slug: "doc-maintenance-sync",
-    image: "/assets/figma-home/engineering-raw-2.png",
+    image: "/assets/anthropic-skills/doc-maintenance-sync.webp",
     stack: ["Docs", "Architecture", "API", "Operations"],
     en: ["Project Knowledge Sync", "Keep long-lived documentation aligned with running code.", "Updates module ownership, architecture, HTTP contracts, configuration, development, and deployment knowledge from repository truth.", "Documentation", "Long-lived", "Preserve project knowledge without allowing documentation to drift from reality."],
     zh: ["长期项目知识同步", "让长期文档始终与运行中的代码保持一致。", "依据仓库事实维护模块职责、架构、HTTP 契约、配置、开发与部署说明。", "知识维护", "长期", "沉淀项目知识，同时避免文档脱离真实实现。"],
