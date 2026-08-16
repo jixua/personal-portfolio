@@ -109,7 +109,6 @@ export function BlogLanding() {
     domains: "领域",
     directory: "目录",
     searchNotes: "搜索面经",
-    recentSets: "最近集合",
     noNotes: "暂无可用的面经笔记。",
     currentArticle: "当前文章",
   } : {
@@ -125,7 +124,6 @@ export function BlogLanding() {
     domains: "DOMAINS",
     directory: "DIRECTORY",
     searchNotes: "Search notes",
-    recentSets: "RECENT SETS",
     noNotes: "No interview notes available.",
     currentArticle: "CURRENT ARTICLE",
   };
@@ -253,7 +251,6 @@ export function BlogLanding() {
                     <TreeBranch key={node.id} node={node} depth={0} selectedId={selected?.id} expanded={expanded} onToggle={(id) => setExpanded((current) => { const next = new Set(current); next.has(id) ? next.delete(id) : next.add(id); return next; })} onSelect={selectDoc} />
                   ))}
                 </div>
-                <div className="writing-tree__sets"><label>{ui.recentSets}</label><span>Spring Backend</span><span>Platform Engineering</span><span>AI Infra</span></div>
               </aside>
 
               <article className="notes-article">

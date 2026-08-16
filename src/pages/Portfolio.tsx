@@ -1,8 +1,9 @@
 import { motion } from "motion/react";
-import { ArrowUpRight, BookOpen, Code2, Layers3, Pin } from "lucide-react";
+import { ArrowUpRight, Pin } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useData } from "../context/DataContext";
 import { useHomeLanguage } from "../context/HomeLanguageContext";
+import { PortfolioHeroElement } from "../components/PortfolioHeroElement";
 
 export function Portfolio() {
   const { projects } = useData();
@@ -17,26 +18,23 @@ export function Portfolio() {
             <p className="inner-page-kicker">WORK / PORTFOLIO</p>
             <span>{String(projects.length).padStart(2, "0")} PROJECTS · CASE STUDIES</span>
           </div>
-          <div className="archive-hero__layout">
-            <div className="archive-hero__copy">
-              <h1>{zh ? <><span>以系统，</span><span>表达观点。</span></> : "Systems with a point of view."}</h1>
-              <p>{zh ? "从知识检索到职业平台与开发者基础设施，每个项目都把经验带入下一次实践。" : "From knowledge retrieval to career platforms and developer infrastructure, each project carries lessons into the next."}</p>
-            </div>
-            <aside className="archive-hero__summary" aria-label={zh ? "项目概览" : "Project overview"}>
-              <div className="archive-hero__count">
-                <span>{zh ? "项目" : "PROJECTS"}</span>
-                <strong>{String(projects.length).padStart(2, "0")}</strong>
-              </div>
-              <div className="archive-hero__capabilities">
-                <span>{zh ? "能力范围" : "CAPABILITIES"}</span>
-                <div>
-                  <p><BookOpen size={24} strokeWidth={1.6} /><strong>{zh ? <>知识<br />基础设施</> : <>Knowledge<br />Infrastructure</>}</strong></p>
-                  <p><Layers3 size={24} strokeWidth={1.6} /><strong>{zh ? <>产品<br />平台</> : <>Product<br />Platform</>}</strong></p>
-                  <p><Code2 size={24} strokeWidth={1.6} /><strong>{zh ? <>开发者<br />基础设施</> : <>Developer<br />Infrastructure</>}</strong></p>
-                </div>
-              </div>
-            </aside>
-          </div>
+        </div>
+
+        <div className="archive-hero__element">
+          <PortfolioHeroElement
+            title={zh ? "以系统，" : "Systems with a"}
+            titleLine2={zh ? "表达观点。" : "point of view."}
+            description={zh ? "从知识检索到职业平台与开发者基础设施，每个项目都把经验带入下一次实践。" : "From knowledge retrieval to career platforms and developer infrastructure, each project carries lessons into the next."}
+            washImage="https://images.unsplash.com/photo-1685013640715-8701bbaa2207?q=80&w=2198&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D"
+            primaryImage="https://images.unsplash.com/photo-1746467364902-ab40952e33fe?q=80&w=1131&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D"
+            secondaryImage="https://images.unsplash.com/photo-1578301978018-3005759f48f7?q=80&w=1144&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D"
+            primaryAlt="Featured artwork"
+            secondaryAlt="Abstract artwork"
+            primaryHref={projects[0] ? `/portfolio/${projects[0].id}` : "/portfolio"}
+            secondaryHref={projects[1] ? `/portfolio/${projects[1].id}` : "/portfolio"}
+            primaryLabel={zh ? "浏览项目" : "Explore projects"}
+            secondaryLabel={zh ? "查看全部" : "See all work"}
+          />
         </div>
       </header>
 
