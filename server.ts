@@ -428,9 +428,14 @@ function isDescendantDoc(parentId: number, possibleChildId: number): boolean {
   return false;
 }
 
-function updateDocSiblingOrder(ids: unknown[]) {
+function updateDocSiblingOrder(ids: unknown[], parentId: number | null) {
   const numericIds = ids.map((id) => Number(id)).filter((id) => Number.isFinite(id));
   if (numericIds.length !== ids.length) return false;
+  if (new Set(numericIds).size !== numericIds.length) return false;
+  if (numericIds.length === 0) return true;
+  const placeholders = numericIds.map(() => "?").join(",");
+  const rows = sqlite.prepare(`SELECT id, parentId FROM docs WHERE id IN (${placeholders})`).all(...numericIds) as { id: number; parentId: number | null }[];
+  if (rows.length !== numericIds.length || rows.some((row) => row.parentId !== parentId)) return false;
   const update = sqlite.prepare("UPDATE docs SET sortOrder = ? WHERE id = ?");
   numericIds.forEach((id, index) => update.run(index + 1, id));
   return true;
@@ -635,6 +640,9 @@ async function startServer() {
     if (!Number.isFinite(movedId) || (newParentId !== null && !Number.isFinite(newParentId))) {
       return res.status(400).json({ error: "Invalid move target" });
     }
+    const moved = sqlite.prepare("SELECT id, parentId, isFolder FROM docs WHERE id = ?").get(movedId) as { id: number; parentId: number | null; isFolder: number } | undefined;
+    if (!moved) return res.status(400).json({ error: "Document not found" });
+    const oldParentId = moved.parentId;
     if (newParentId !== null) {
       const parent = sqlite.prepare("SELECT id, isFolder FROM docs WHERE id = ?").get(newParentId) as any;
       if (!parent || !parent.isFolder) return res.status(400).json({ error: "Target parent must be a folder" });
@@ -645,8 +653,8 @@ async function startServer() {
 
     const tx = sqlite.transaction(() => {
       sqlite.prepare("UPDATE docs SET parentId = ? WHERE id = ?").run(newParentId, movedId);
-      if (!updateDocSiblingOrder(oldSiblingIds)) throw new Error("Invalid old sibling ids");
-      if (!updateDocSiblingOrder(newSiblingIds)) throw new Error("Invalid new sibling ids");
+      if (!updateDocSiblingOrder(oldSiblingIds, oldParentId)) throw new Error("Invalid old sibling ids");
+      if (!updateDocSiblingOrder(newSiblingIds, newParentId)) throw new Error("Invalid new sibling ids");
     });
 
     try {

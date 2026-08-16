@@ -57,7 +57,7 @@ export function DocsTree({
     const source = findSiblingInfo(docs, movedId);
     const target = findSiblingInfo(docs, targetId);
     if (!source || !target) return;
-    if (target.parentId && isDescendant(docs, movedId, target.parentId)) return;
+    if (target.parentId !== null && isDescendant(docs, movedId, target.parentId)) return;
 
     const oldSiblingIds = source.siblings.map((node) => node.id).filter((id) => id !== movedId);
     const newSiblingIds = target.siblings.map((node) => node.id).filter((id) => id !== movedId);
@@ -65,7 +65,8 @@ export function DocsTree({
     if (targetIndex < 0) return;
     const insertIndex = placement === "after" ? targetIndex + 1 : targetIndex;
     newSiblingIds.splice(insertIndex, 0, movedId);
-    if (source.parentId === target.parentId && oldSiblingIds.join("\0") === newSiblingIds.filter((id) => id !== movedId).join("\0") && source.siblings.findIndex((node) => node.id === movedId) === insertIndex) return;
+    const currentSiblingIds = source.siblings.map((node) => node.id);
+    if (source.parentId === target.parentId && currentSiblingIds.join("\0") === newSiblingIds.join("\0")) return;
     onMove(movedId, target.parentId, oldSiblingIds, newSiblingIds);
   };
 
@@ -188,6 +189,8 @@ function TreeNode({
   const dragging = draggingId === node.id;
   const dropping = dropIntent?.targetId === node.id && draggingId !== null && draggingId !== node.id;
   const droppingInside = dropping && dropIntent?.mode === "inside";
+  const droppingBefore = dropping && dropIntent?.mode === "before";
+  const droppingAfter = dropping && dropIntent?.mode === "after";
   const toggle = () => setExpanded((current) => {
     const next = new Set(current);
     if (next.has(node.id)) next.delete(node.id);
@@ -207,8 +210,11 @@ function TreeNode({
           setDropIntent(null);
         }}
         onDragOver={(event) => {
-          if (draggingId && draggingId !== node.id) {
+          const movedId = draggingId || event.dataTransfer.getData("text/plain");
+          if (movedId && movedId !== node.id) {
             event.preventDefault();
+            event.dataTransfer.dropEffect = "move";
+            if (!draggingId) setDraggingId(movedId);
             setDropIntent({ targetId: node.id, mode: getDropMode(event, node) });
           }
         }}
@@ -216,7 +222,8 @@ function TreeNode({
         onDrop={(event) => {
           event.preventDefault();
           const movedId = draggingId || event.dataTransfer.getData("text/plain");
-          if (movedId) moveNode(movedId, node.id, getDropMode(event, node));
+          const mode = dropIntent?.targetId === node.id ? dropIntent.mode : getDropMode(event, node);
+          if (movedId) moveNode(movedId, node.id, mode);
           setDraggingId(null);
           setDropIntent(null);
         }}
@@ -228,7 +235,7 @@ function TreeNode({
           event.preventDefault();
           onContextMenu({ x: event.clientX, y: event.clientY, node });
         }}
-        className={`group flex cursor-pointer items-center gap-1.5 rounded-[9px] px-2 py-1.5 text-[13px] transition-colors ${active ? "bg-[color-mix(in_oklab,var(--seal)_10%,white)] font-bold text-[var(--seal)]" : "text-gray-600 hover:bg-gray-50"} ${dragging ? "opacity-45" : ""} ${dropping ? "ring-1 ring-[var(--seal)]" : ""} ${droppingInside ? "bg-[color-mix(in_oklab,var(--seal)_8%,white)]" : ""}`}
+        className={`group flex cursor-pointer items-center gap-1.5 rounded-[9px] px-2 py-1.5 text-[13px] transition-colors ${active ? "bg-[color-mix(in_oklab,var(--seal)_10%,white)] font-bold text-[var(--seal)]" : "text-gray-600 hover:bg-gray-50"} ${dragging ? "opacity-45" : ""} ${dropping ? "ring-1 ring-[var(--seal)]" : ""} ${droppingInside ? "bg-[color-mix(in_oklab,var(--seal)_8%,white)]" : ""} ${droppingBefore ? "border-t-2 border-[var(--seal)]" : ""} ${droppingAfter ? "border-b-2 border-[var(--seal)]" : ""}`}
         style={{ paddingLeft: 8 + depth * 14 }}
       >
         <GripVertical className="h-3 w-3 shrink-0 text-gray-300 opacity-0 transition-opacity group-hover:opacity-100" />

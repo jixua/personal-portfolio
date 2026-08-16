@@ -918,9 +918,10 @@ body {
 /* One-to-one Agenta homepage clone. Existing product routes are only connected through links. */
 .ag-source-nav .site-nav__links { margin-left:auto; }
 .ag-source-nav .site-nav__links a { display:inline-flex; align-items:center; gap:5px; }
-.ag-source-brand { display:inline-flex; align-items:center; gap:8px; color:#111; font-size:22px; font-weight:800; letter-spacing:-.05em; text-decoration:none; }
-.ag-source-brand svg { transform:rotate(-9deg); }
-.ag-source-brand small { margin-left:2px; padding-left:10px; border-left:1px solid #dededb; font-family:var(--font-mono); font-size:8px; font-weight:700; letter-spacing:.18em; line-height:16px; }
+.ag-source-brand { height:32px; display:inline-flex; align-items:center; gap:9px; color:#111; text-decoration:none; }
+.ag-source-brand__mark { flex:0 0 25px; color:#111; transform:rotate(-9deg); }
+.ag-source-brand__name { font-size:21px; font-weight:850; letter-spacing:-.065em; line-height:1; }
+.ag-source-brand__type { margin-left:2px; padding-left:12px; border-left:1px solid #dededb; color:#34383a; font-family:var(--font-mono); font-size:8px; font-weight:700; letter-spacing:.22em; line-height:16px; }
 .ag-source-nav__divider { width:1px; height:24px; margin:0 8px; background:#e5e5e3; }
 .ag-clone .ag-hero__content { min-height:570px; padding-top:108px; }
 .ag-clone .ag-hero h1 { font-family:"Caveat",cursive; font-size:clamp(60px,6vw,84px); font-weight:500; line-height:.92; letter-spacing:-.025em; }
