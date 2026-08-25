@@ -75,7 +75,7 @@ const homeCopy = {
     libraryStats: ["Articles", "Interview notes", "Skills"],
     howLabel: "Selected Projects",
     howTitle: "Systems shaped by real constraints",
-    howDescription: "Three projects, from architecture decisions to production outcomes",
+    howDescription: "Selected projects, from architecture decisions to production outcomes",
     processCta: "View all projects",
     floatingLabel: "LINKSPEC SKILL SCENARIOS",
     floatingTitle: <>Build reusable skills.</>,
@@ -116,7 +116,7 @@ const homeCopy = {
     libraryStats: ["技术文章", "面经条目", "工程 Skill"],
     howLabel: "精选项目",
     howTitle: "在真实约束中构建系统",
-    howDescription: "三个项目，从架构决策到生产结果",
+    howDescription: "精选项目，从架构决策走向生产结果",
     processCta: "查看全部项目",
     floatingLabel: "LINKSPEC SKILL 场景",
     floatingTitle: <>沉淀可复用的 Skill。</>,
@@ -155,7 +155,7 @@ export function Landing() {
   const { language } = useHomeLanguage();
   const { projects, posts, docs } = useData();
   const copy = homeCopy[language];
-  const featuredProjects = (projects.length ? projects : fallbackProjects).slice(0, 3);
+  const featuredProjects = (projects.length ? projects : fallbackProjects).slice(0, 4);
   const knowledgeTree = docs.length ? docs : fallbackKnowledgeDocs;
   const knowledgeDomains = knowledgeTree.slice(0, 4);
   const knowledgeCount = countKnowledgeLeaves(knowledgeTree);

@@ -1,5 +1,6 @@
 import * as React from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import { Link } from "react-router-dom";
 import type { Project } from "../data";
 
 interface ProjectCoverflowProps {
@@ -12,7 +13,7 @@ const useIsoLayoutEffect = typeof window !== "undefined" ? React.useLayoutEffect
 export function ProjectCoverflow({ projects, zh }: ProjectCoverflowProps) {
   const count = projects.length;
   const frameRef = React.useRef<HTMLDivElement>(null);
-  const cardRefs = React.useRef<(HTMLButtonElement | null)[]>([]);
+  const cardRefs = React.useRef<(HTMLAnchorElement | null)[]>([]);
   const positionRef = React.useRef(0);
   const targetRef = React.useRef(0);
   const widthRef = React.useRef(0);
@@ -112,7 +113,6 @@ export function ProjectCoverflow({ projects, zh }: ProjectCoverflowProps) {
           tabIndex={0}
           onPointerDown={(event) => {
             if (animationRef.current !== null) cancelAnimationFrame(animationRef.current);
-            event.currentTarget.setPointerCapture(event.pointerId);
             targetRef.current = positionRef.current;
             suppressClickRef.current = false;
             dragRef.current = {
@@ -128,10 +128,14 @@ export function ProjectCoverflow({ projects, zh }: ProjectCoverflowProps) {
             if (!drag || drag.id !== event.pointerId || !widthRef.current) return;
             const now = performance.now();
             const previous = positionRef.current;
+            const moved = Math.abs(event.clientX - drag.startX);
+            if (moved > 6 && !event.currentTarget.hasPointerCapture(event.pointerId)) {
+              event.currentTarget.setPointerCapture(event.pointerId);
+            }
             positionRef.current = drag.position - (event.clientX - drag.startX) / (widthRef.current * 1.05);
             drag.velocity = ((positionRef.current - previous) / Math.max(now - drag.time, 1)) * 1000;
             drag.time = now;
-            suppressClickRef.current = Math.abs(event.clientX - drag.startX) > 6;
+            suppressClickRef.current = moved > 6;
             const nextSelected = indexAt(positionRef.current);
             if (nextSelected !== selected) setSelected(nextSelected);
             paint();
@@ -157,7 +161,7 @@ export function ProjectCoverflow({ projects, zh }: ProjectCoverflowProps) {
         >
           <div className="project-flow__track">
             {projects.map((project, index) => (
-              <button
+              <Link
                 key={project.id}
                 ref={(node) => {
                   cardRefs.current[index] = node;
@@ -168,11 +172,13 @@ export function ProjectCoverflow({ projects, zh }: ProjectCoverflowProps) {
                     });
                   }
                 }}
-                type="button"
+                to={`/portfolio/${project.id}`}
                 className={`project-flow__card ${index === selected ? "is-active" : ""}`}
                 aria-label={`${index + 1} / ${count}: ${project.title}`}
                 aria-current={index === selected}
-                onClick={() => { if (!suppressClickRef.current) goTo(index); }}
+                onClick={(event) => {
+                  if (suppressClickRef.current) event.preventDefault();
+                }}
               >
                 <span className="project-flow__media">
                   <img src={project.thumbnailUrl || project.imageUrl} alt="" />
@@ -182,7 +188,7 @@ export function ProjectCoverflow({ projects, zh }: ProjectCoverflowProps) {
                   <strong>{project.title}</strong>
                   <span>{project.description}</span>
                 </span>
-              </button>
+              </Link>
             ))}
           </div>
         </div>
